@@ -1,7 +1,20 @@
+# Node / frontend
 node_modules/
 dist/
-target/
 .env
+.env.local
+
+# Java / backend
+target/
+*.class
 *.log
+application-local.properties
+
+# IDE
 .idea/
 .vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
