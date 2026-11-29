@@ -7,4 +7,40 @@
 .split{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
 .cap{display:grid;gap:10px}
 .cap div{display:flex;justify-content:space-between;font-size:13px}
+.input.invalid {border-color: #dc2626;}
+.error-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #d93025;
+}
+
+.error-msg:empty { display: none; }   /* no gap when there is no error */
+
+/* small red "!" icon before the message */
+.error-msg:not(:empty)::before {
+  content: "!";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #d93025;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* red border on both input boxes while an error is showing */
+form:has(.error-msg:not(:empty)) .input {
+  border-color: #d93025;
+}
+
+form:has(.error-msg:not(:empty)) .input:focus-within {
+  box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.15);
+}
 @media(max-width:860px){.split{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
