@@ -1,0 +1,16 @@
+/* Stat cards + pure-CSS charts (dashboard, reports) */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.stat small{color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:26px;letter-spacing:-.02em;margin:2px 0}
+.stat span{font-size:12px;color:var(--ok)}.stat span.down{color:var(--bad)}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;border-bottom:1px solid var(--border)}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.col i{width:100%;max-width:38px;height:var(--h);background:var(--blue);border-radius:6px 6px 0 0}
+.labels{display:flex;gap:10px;margin-top:6px;font-size:11px;color:var(--muted);text-align:center}.labels span{flex:1}
+.hrow{display:grid;grid-template-columns:90px 1fr 48px;align-items:center;gap:10px;margin-bottom:12px;font-size:12.5px}
+.hrow .track{height:8px;background:#e8edf6;border-radius:9px;overflow:hidden}
+.hrow .track i{display:block;height:100%;width:var(--w);background:var(--blue)}
+.hrow .track i.red{background:var(--bad)}
+.hrow b{text-align:right}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
