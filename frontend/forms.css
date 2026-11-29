@@ -1,0 +1,10 @@
+/* Entry forms (daily output, defect log, dialogs) */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.form-grid .full{grid-column:1/-1}
+.field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:6px;color:#1e293b}
+.hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.split{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.cap{display:grid;gap:10px}
+.cap div{display:flex;justify-content:space-between;font-size:13px}
+@media(max-width:860px){.split{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
