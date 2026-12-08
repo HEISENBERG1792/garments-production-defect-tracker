@@ -1,339 +1,334 @@
--- phpMyAdmin SQL Dump
--- version 5.2.3
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Nov 29, 2026 at 11:18 PM
--- Server version: 10.11.16-MariaDB
--- PHP Version: 8.3.36
+-- =====================================================================
+-- Garments Production & Defect Tracker
+-- Relational schema (tables only) - Revision 3
+-- Works on MySQL 8.0.16+ or MariaDB 10.2.1+ (older versions ignore CHECK)
+-- Views, triggers, roles and extra indexes are added in separate scripts.
+-- =====================================================================
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+DROP DATABASE IF EXISTS garments_tracker;
+CREATE DATABASE garments_tracker
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+USE garments_tracker;
 
+-- =====================================================================
+-- MODULE A - MASTER DATA
+-- =====================================================================
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+CREATE TABLE buyers (
+    buyer_id    INT AUTO_INCREMENT PRIMARY KEY,
+    buyer_name  VARCHAR(100) NOT NULL UNIQUE,
+    country     VARCHAR(60)  NOT NULL,
+    email       VARCHAR(120) UNIQUE,
+    phone       VARCHAR(20),
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
 
---
--- Database: `garments_tracker`
---
+CREATE TABLE styles (
+    style_id      INT AUTO_INCREMENT PRIMARY KEY,
+    style_code    VARCHAR(40)  NOT NULL UNIQUE,
+    style_name    VARCHAR(100) NOT NULL,
+    garment_type  VARCHAR(40)  NOT NULL,           -- Shirt, Trouser, Jacket ...
+    smv           DECIMAL(6,2) NOT NULL,           -- standard minutes per piece
+    CONSTRAINT ck_styles_smv CHECK (smv > 0)
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+CREATE TABLE production_lines (
+    line_id             INT AUTO_INCREMENT PRIMARY KEY,
+    line_name           VARCHAR(50)  NOT NULL UNIQUE,
+    capacity_per_shift  INT          NOT NULL,
+    location            VARCHAR(100),
+    status              VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
+    CONSTRAINT ck_lines_capacity CHECK (capacity_per_shift > 0),
+    CONSTRAINT ck_lines_status   CHECK (status IN ('ACTIVE','INACTIVE'))
+) ENGINE=InnoDB;
 
---
--- Table structure for table `app_users`
---
+CREATE TABLE shifts (
+    shift_id       INT AUTO_INCREMENT PRIMARY KEY,
+    shift_name     VARCHAR(30) NOT NULL UNIQUE,
+    start_time     TIME        NOT NULL,
+    end_time       TIME        NOT NULL,             -- may be earlier than start_time (night shift)
+    break_minutes  INT         NOT NULL DEFAULT 0,
+    CONSTRAINT ck_shifts_break CHECK (break_minutes >= 0)
+) ENGINE=InnoDB;
 
-CREATE TABLE `app_users` (
-  `user_id` int(11) NOT NULL,
-  `username` varchar(50) NOT NULL,
-  `password_hash` varchar(255) NOT NULL,
-  `role` enum('ADMIN','PRODUCTION_MANAGER','LINE_SUPERVISOR') NOT NULL,
-  `line_id` int(11) DEFAULT NULL,
-  `active` tinyint(1) NOT NULL DEFAULT 1
-) ;
+CREATE TABLE designations (
+    designation_id  INT AUTO_INCREMENT PRIMARY KEY,
+    title           VARCHAR(50) NOT NULL UNIQUE,     -- Operator, Helper, Line Chief ...
+    skill_grade     CHAR(1)     NOT NULL,
+    CONSTRAINT ck_designations_grade CHECK (skill_grade IN ('A','B','C'))
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+CREATE TABLE defect_types (
+    defect_type_id  INT AUTO_INCREMENT PRIMARY KEY,
+    defect_name     VARCHAR(80) NOT NULL UNIQUE,     -- Open Seam, Broken Stitch ...
+    severity        VARCHAR(10) NOT NULL,
+    CONSTRAINT ck_defect_types_severity CHECK (severity IN ('MINOR','MAJOR','CRITICAL'))
+) ENGINE=InnoDB;
 
---
--- Table structure for table `audit_log`
---
+-- =====================================================================
+-- MODULE B - PEOPLE AND ACCESS
+-- =====================================================================
 
-CREATE TABLE `audit_log` (
-  `log_id` bigint(20) NOT NULL,
-  `user_id` int(11) DEFAULT NULL,
-  `action_type` varchar(50) NOT NULL,
-  `table_name` varchar(50) NOT NULL,
-  `record_id` bigint(20) DEFAULT NULL,
-  `details` text DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE roles (
+    role_id    INT AUTO_INCREMENT PRIMARY KEY,
+    role_name  VARCHAR(30) NOT NULL UNIQUE           -- ADMIN, PRODUCTION_MANAGER, LINE_SUPERVISOR, QC_INSPECTOR
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+CREATE TABLE app_users (
+    user_id        INT AUTO_INCREMENT PRIMARY KEY,
+    username       VARCHAR(50)  NOT NULL UNIQUE,
+    password_hash  VARCHAR(255) NOT NULL,            -- BCrypt hash, never plain text
+    role_id        INT          NOT NULL,
+    line_id        INT          NULL,                -- authorization scope for supervisors
+    active         BOOLEAN      NOT NULL DEFAULT TRUE,
+    CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles(role_id),
+    CONSTRAINT fk_users_line FOREIGN KEY (line_id) REFERENCES production_lines(line_id)
+) ENGINE=InnoDB;
 
---
--- Table structure for table `buyers`
---
+CREATE TABLE workers (
+    worker_id       INT AUTO_INCREMENT PRIMARY KEY,
+    worker_code     VARCHAR(20)   NOT NULL UNIQUE,
+    worker_name     VARCHAR(100)  NOT NULL,
+    designation_id  INT           NOT NULL,
+    home_line_id    INT           NULL,              -- usual line; the line worked per day is in worker_shift_assignments
+    user_id         INT           NULL UNIQUE,       -- optional 1:1 link to a login account
+    wage            DECIMAL(10,2) NOT NULL,          -- sensitive column
+    joining_date    DATE          NOT NULL,
+    status          VARCHAR(20)   NOT NULL DEFAULT 'ACTIVE',
+    CONSTRAINT fk_workers_designation FOREIGN KEY (designation_id) REFERENCES designations(designation_id),
+    CONSTRAINT fk_workers_line        FOREIGN KEY (home_line_id)   REFERENCES production_lines(line_id),
+    CONSTRAINT fk_workers_user        FOREIGN KEY (user_id)        REFERENCES app_users(user_id),
+    CONSTRAINT ck_workers_wage   CHECK (wage >= 0),
+    CONSTRAINT ck_workers_status CHECK (status IN ('ACTIVE','INACTIVE'))
+) ENGINE=InnoDB;
 
-CREATE TABLE `buyers` (
-  `buyer_id` int(11) NOT NULL,
-  `buyer_name` varchar(100) NOT NULL,
-  `country` varchar(60) NOT NULL,
-  `email` varchar(120) DEFAULT NULL,
-  `phone` varchar(20) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+-- Junction table: workers <-> shifts (many-to-many), one row per worker, shift and date
+CREATE TABLE worker_shift_assignments (
+    assignment_id      INT AUTO_INCREMENT PRIMARY KEY,
+    worker_id          INT          NOT NULL,
+    shift_id           INT          NOT NULL,
+    line_id            INT          NOT NULL,        -- line actually worked that day
+    work_date          DATE         NOT NULL,
+    attendance_status  VARCHAR(10)  NOT NULL DEFAULT 'PRESENT',
+    overtime_hours     DECIMAL(4,2) NOT NULL DEFAULT 0,
+    created_at         TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_wsa_worker FOREIGN KEY (worker_id) REFERENCES workers(worker_id),
+    CONSTRAINT fk_wsa_shift  FOREIGN KEY (shift_id)  REFERENCES shifts(shift_id),
+    CONSTRAINT fk_wsa_line   FOREIGN KEY (line_id)   REFERENCES production_lines(line_id),
+    CONSTRAINT uq_wsa_worker_date_shift UNIQUE (worker_id, work_date, shift_id),
+    CONSTRAINT ck_wsa_attendance CHECK (attendance_status IN ('PRESENT','ABSENT','LEAVE')),
+    CONSTRAINT ck_wsa_overtime   CHECK (overtime_hours >= 0)
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+-- =====================================================================
+-- MODULE C - ORDERS AND PLANNING
+-- =====================================================================
 
---
--- Table structure for table `daily_output`
---
+CREATE TABLE orders (
+    order_id    INT AUTO_INCREMENT PRIMARY KEY,
+    order_code  VARCHAR(40)   NOT NULL UNIQUE,
+    buyer_id    INT           NOT NULL,
+    order_date  DATE          NOT NULL,
+    deadline    DATE          NOT NULL,
+    currency    CHAR(3)       NOT NULL DEFAULT 'USD',
+    unit_price  DECIMAL(10,2) NOT NULL,
+    status      VARCHAR(30)   NOT NULL DEFAULT 'PENDING',
+    CONSTRAINT fk_orders_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(buyer_id),
+    CONSTRAINT ck_orders_dates  CHECK (deadline >= order_date),
+    CONSTRAINT ck_orders_price  CHECK (unit_price >= 0),
+    CONSTRAINT ck_orders_status CHECK (status IN ('PENDING','IN_PROGRESS','COMPLETED','CANCELLED'))
+) ENGINE=InnoDB;
 
-CREATE TABLE `daily_output` (
-  `output_id` int(11) NOT NULL,
-  `order_id` int(11) NOT NULL,
-  `line_id` int(11) NOT NULL,
-  `shift_id` int(11) NOT NULL,
-  `production_date` date NOT NULL,
-  `output_qty` int(11) NOT NULL,
-  `defective_qty` int(11) NOT NULL DEFAULT 0,
-  `recorded_by` int(11) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ;
+-- Junction table: orders <-> styles (many-to-many), carries colour, size and quantity
+CREATE TABLE order_items (
+    item_id   INT AUTO_INCREMENT PRIMARY KEY,
+    order_id  INT         NOT NULL,
+    style_id  INT         NOT NULL,
+    color     VARCHAR(30) NOT NULL,
+    size      VARCHAR(5)  NOT NULL,
+    quantity  INT         NOT NULL,
+    CONSTRAINT fk_items_order FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE,
+    CONSTRAINT fk_items_style FOREIGN KEY (style_id) REFERENCES styles(style_id),
+    CONSTRAINT uq_items_order_style_color_size UNIQUE (order_id, style_id, color, size),
+    CONSTRAINT ck_items_size     CHECK (size IN ('XS','S','M','L','XL','XXL','3XL')),
+    CONSTRAINT ck_items_quantity CHECK (quantity > 0)
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+-- Junction table: orders <-> production_lines (many-to-many), carries dates and targets
+CREATE TABLE line_assignments (
+    assignment_id    INT AUTO_INCREMENT PRIMARY KEY,
+    order_id         INT       NOT NULL,
+    line_id          INT       NOT NULL,
+    start_date       DATE      NOT NULL,
+    end_date         DATE      NOT NULL,
+    operators        INT       NOT NULL,
+    target_per_hour  INT       NOT NULL,
+    created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_la_order FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    CONSTRAINT fk_la_line  FOREIGN KEY (line_id)  REFERENCES production_lines(line_id),
+    CONSTRAINT uq_la_order_line_start UNIQUE (order_id, line_id, start_date),
+    CONSTRAINT ck_la_dates     CHECK (end_date >= start_date),
+    CONSTRAINT ck_la_operators CHECK (operators > 0),
+    CONSTRAINT ck_la_target    CHECK (target_per_hour > 0)
+) ENGINE=InnoDB;
 
---
--- Table structure for table `defects`
---
+-- =====================================================================
+-- MODULE E - MATERIALS (optional; placed here because later tables
+-- such as material_transactions reference orders and styles)
+-- =====================================================================
 
-CREATE TABLE `defects` (
-  `defect_id` int(11) NOT NULL,
-  `output_id` int(11) NOT NULL,
-  `defect_type` varchar(80) NOT NULL,
-  `defect_qty` int(11) NOT NULL,
-  `description` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ;
+CREATE TABLE suppliers (
+    supplier_id    INT AUTO_INCREMENT PRIMARY KEY,
+    supplier_name  VARCHAR(100) NOT NULL UNIQUE,
+    contact_phone  VARCHAR(20),
+    country        VARCHAR(60)  NOT NULL
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+CREATE TABLE materials (
+    material_id    INT AUTO_INCREMENT PRIMARY KEY,
+    material_code  VARCHAR(30)   NOT NULL UNIQUE,
+    material_name  VARCHAR(100)  NOT NULL,
+    unit           VARCHAR(10)   NOT NULL,
+    reorder_level  DECIMAL(10,2) NOT NULL DEFAULT 0,
+    CONSTRAINT ck_materials_unit    CHECK (unit IN ('METER','KG','PCS','CONE')),
+    CONSTRAINT ck_materials_reorder CHECK (reorder_level >= 0)
+) ENGINE=InnoDB;
 
---
--- Table structure for table `orders`
---
+-- Junction table: styles <-> materials (bill of materials)
+CREATE TABLE style_materials (
+    style_id       INT          NOT NULL,
+    material_id    INT          NOT NULL,
+    qty_per_piece  DECIMAL(8,4) NOT NULL,
+    PRIMARY KEY (style_id, material_id),
+    CONSTRAINT fk_sm_style    FOREIGN KEY (style_id)    REFERENCES styles(style_id),
+    CONSTRAINT fk_sm_material FOREIGN KEY (material_id) REFERENCES materials(material_id),
+    CONSTRAINT ck_sm_qty CHECK (qty_per_piece > 0)
+) ENGINE=InnoDB;
 
-CREATE TABLE `orders` (
-  `order_id` int(11) NOT NULL,
-  `buyer_id` int(11) NOT NULL,
-  `order_code` varchar(40) NOT NULL,
-  `product_name` varchar(100) NOT NULL,
-  `quantity` int(11) NOT NULL,
-  `unit_price` decimal(10,2) NOT NULL,
-  `deadline` date NOT NULL,
-  `status` enum('PENDING','IN_PROGRESS','COMPLETED','CANCELLED') NOT NULL DEFAULT 'PENDING'
-) ;
+CREATE TABLE material_transactions (
+    txn_id       INT AUTO_INCREMENT PRIMARY KEY,
+    material_id  INT           NOT NULL,
+    supplier_id  INT           NULL,                 -- only for RECEIVE
+    order_id     INT           NULL,                 -- only for ISSUE
+    txn_type     VARCHAR(10)   NOT NULL,
+    quantity     DECIMAL(10,2) NOT NULL,
+    unit_cost    DECIMAL(10,2) NULL,
+    txn_date     DATE          NOT NULL,
+    recorded_by  INT           NOT NULL,
+    CONSTRAINT fk_mt_material FOREIGN KEY (material_id) REFERENCES materials(material_id),
+    CONSTRAINT fk_mt_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id),
+    CONSTRAINT fk_mt_order    FOREIGN KEY (order_id)    REFERENCES orders(order_id),
+    CONSTRAINT fk_mt_user     FOREIGN KEY (recorded_by) REFERENCES app_users(user_id),
+    CONSTRAINT ck_mt_type     CHECK (txn_type IN ('RECEIVE','ISSUE','RETURN')),
+    CONSTRAINT ck_mt_quantity CHECK (quantity > 0),
+    CONSTRAINT ck_mt_cost     CHECK (unit_cost IS NULL OR unit_cost >= 0)
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+-- =====================================================================
+-- MODULE D - PRODUCTION AND QUALITY
+-- =====================================================================
 
---
--- Table structure for table `production_lines`
---
+CREATE TABLE daily_output (
+    output_id      INT AUTO_INCREMENT PRIMARY KEY,
+    assignment_id  INT       NOT NULL,               -- gives the line and the order
+    order_item_id  INT       NOT NULL,               -- gives style, colour and size
+    shift_id       INT       NOT NULL,
+    production_date DATE     NOT NULL,
+    output_qty     INT       NOT NULL,
+    inspected_qty  INT       NOT NULL DEFAULT 0,     -- DHU denominator
+    recorded_by    INT       NOT NULL,
+    created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_output_assignment FOREIGN KEY (assignment_id) REFERENCES line_assignments(assignment_id),
+    CONSTRAINT fk_output_item       FOREIGN KEY (order_item_id) REFERENCES order_items(item_id),
+    CONSTRAINT fk_output_shift      FOREIGN KEY (shift_id)      REFERENCES shifts(shift_id),
+    CONSTRAINT fk_output_user       FOREIGN KEY (recorded_by)   REFERENCES app_users(user_id),
+    CONSTRAINT uq_output_entry UNIQUE (assignment_id, order_item_id, shift_id, production_date),
+    CONSTRAINT ck_output_qty       CHECK (output_qty > 0),
+    CONSTRAINT ck_output_inspected CHECK (inspected_qty >= 0 AND inspected_qty <= output_qty)
+) ENGINE=InnoDB;
 
-CREATE TABLE `production_lines` (
-  `line_id` int(11) NOT NULL,
-  `line_name` varchar(50) NOT NULL,
-  `capacity_per_shift` int(11) NOT NULL,
-  `location` varchar(100) DEFAULT NULL,
-  `status` enum('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE'
-) ;
+CREATE TABLE defects (
+    defect_id         INT AUTO_INCREMENT PRIMARY KEY,
+    output_id         INT          NOT NULL,
+    defect_type_id    INT          NOT NULL,
+    defect_qty        INT          NOT NULL,         -- defects found
+    defective_pieces  INT          NOT NULL,         -- distinct garments affected
+    location          VARCHAR(40),                   -- collar, sleeve, hem ...
+    action            VARCHAR(10)  NOT NULL DEFAULT 'REWORK',
+    description       VARCHAR(255),
+    created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_defects_output FOREIGN KEY (output_id)      REFERENCES daily_output(output_id),
+    CONSTRAINT fk_defects_type   FOREIGN KEY (defect_type_id) REFERENCES defect_types(defect_type_id),
+    CONSTRAINT ck_defects_qty    CHECK (defect_qty > 0),
+    CONSTRAINT ck_defects_pieces CHECK (defective_pieces >= 1 AND defective_pieces <= defect_qty),
+    CONSTRAINT ck_defects_action CHECK (action IN ('REWORK','REPAIRED','REJECT'))
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+CREATE TABLE qc_inspections (
+    inspection_id    INT AUTO_INCREMENT PRIMARY KEY,
+    order_id         INT         NOT NULL,
+    line_id          INT         NULL,               -- blank for a final lot check
+    inspector_id     INT         NOT NULL,
+    inspection_type  VARCHAR(10) NOT NULL,
+    inspection_date  DATE        NOT NULL,
+    aql_level        VARCHAR(4)  NOT NULL,
+    lot_size         INT         NOT NULL,
+    sample_size      INT         NOT NULL,
+    critical_found   INT         NOT NULL DEFAULT 0,
+    major_found      INT         NOT NULL DEFAULT 0,
+    minor_found      INT         NOT NULL DEFAULT 0,
+    major_accept     INT         NOT NULL,
+    minor_accept     INT         NOT NULL,
+    result           VARCHAR(10) NOT NULL DEFAULT 'PASS',  -- to be derived by a trigger later
+    CONSTRAINT fk_qc_order     FOREIGN KEY (order_id)     REFERENCES orders(order_id),
+    CONSTRAINT fk_qc_line      FOREIGN KEY (line_id)      REFERENCES production_lines(line_id),
+    CONSTRAINT fk_qc_inspector FOREIGN KEY (inspector_id) REFERENCES app_users(user_id),
+    CONSTRAINT ck_qc_type     CHECK (inspection_type IN ('INLINE','ENDLINE','FINAL')),
+    CONSTRAINT ck_qc_aql      CHECK (aql_level IN ('1.5','2.5','4.0')),
+    CONSTRAINT ck_qc_lot      CHECK (lot_size > 0),
+    CONSTRAINT ck_qc_sample   CHECK (sample_size > 0 AND sample_size <= lot_size),
+    CONSTRAINT ck_qc_found    CHECK (critical_found >= 0 AND major_found >= 0 AND minor_found >= 0),
+    CONSTRAINT ck_qc_accept   CHECK (major_accept >= 0 AND minor_accept >= 0),
+    CONSTRAINT ck_qc_result   CHECK (result IN ('PASS','HOLD'))
+) ENGINE=InnoDB;
 
---
--- Table structure for table `shifts`
---
+-- =====================================================================
+-- MODULE F - SHIPPING AND AUDIT
+-- =====================================================================
 
-CREATE TABLE `shifts` (
-  `shift_id` int(11) NOT NULL,
-  `shift_name` varchar(30) NOT NULL,
-  `start_time` time NOT NULL,
-  `end_time` time NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE shipments (
+    shipment_id    INT AUTO_INCREMENT PRIMARY KEY,
+    shipment_code  VARCHAR(40) NOT NULL UNIQUE,
+    ship_date      DATE        NOT NULL,
+    mode           VARCHAR(5)  NOT NULL,
+    carton_count   INT         NOT NULL,
+    CONSTRAINT ck_shipments_mode    CHECK (mode IN ('SEA','AIR')),
+    CONSTRAINT ck_shipments_cartons CHECK (carton_count > 0)
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+-- Junction table: orders <-> shipments (many-to-many), supports partial shipments
+CREATE TABLE shipment_items (
+    shipment_id    INT NOT NULL,
+    order_id       INT NOT NULL,
+    inspection_id  INT NOT NULL,                     -- final inspection that released the lot
+    shipped_qty    INT NOT NULL,
+    PRIMARY KEY (shipment_id, order_id),
+    CONSTRAINT fk_si_shipment   FOREIGN KEY (shipment_id)   REFERENCES shipments(shipment_id) ON DELETE CASCADE,
+    CONSTRAINT fk_si_order      FOREIGN KEY (order_id)      REFERENCES orders(order_id),
+    CONSTRAINT fk_si_inspection FOREIGN KEY (inspection_id) REFERENCES qc_inspections(inspection_id),
+    CONSTRAINT ck_si_qty CHECK (shipped_qty > 0)
+) ENGINE=InnoDB;
 
---
--- Table structure for table `workers`
---
+CREATE TABLE audit_log (
+    log_id       BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id      INT          NULL,
+    action_type  VARCHAR(50)  NOT NULL,
+    table_name   VARCHAR(50)  NOT NULL,
+    record_id    BIGINT,
+    details      TEXT,
+    created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES app_users(user_id)
+) ENGINE=InnoDB;
 
-CREATE TABLE `workers` (
-  `worker_id` int(11) NOT NULL,
-  `worker_name` varchar(100) NOT NULL,
-  `designation` varchar(50) NOT NULL,
-  `line_id` int(11) DEFAULT NULL,
-  `wage` decimal(10,2) NOT NULL,
-  `joining_date` date NOT NULL,
-  `status` enum('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE'
-) ;
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `app_users`
---
-ALTER TABLE `app_users`
-  ADD PRIMARY KEY (`user_id`),
-  ADD UNIQUE KEY `username` (`username`),
-  ADD KEY `fk_user_line` (`line_id`);
-
---
--- Indexes for table `audit_log`
---
-ALTER TABLE `audit_log`
-  ADD PRIMARY KEY (`log_id`),
-  ADD KEY `fk_audit_user` (`user_id`);
-
---
--- Indexes for table `buyers`
---
-ALTER TABLE `buyers`
-  ADD PRIMARY KEY (`buyer_id`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- Indexes for table `daily_output`
---
-ALTER TABLE `daily_output`
-  ADD PRIMARY KEY (`output_id`),
-  ADD KEY `fk_output_order` (`order_id`),
-  ADD KEY `fk_output_line` (`line_id`),
-  ADD KEY `fk_output_shift` (`shift_id`),
-  ADD KEY `fk_output_user` (`recorded_by`);
-
---
--- Indexes for table `defects`
---
-ALTER TABLE `defects`
-  ADD PRIMARY KEY (`defect_id`),
-  ADD KEY `fk_defect_output` (`output_id`);
-
---
--- Indexes for table `orders`
---
-ALTER TABLE `orders`
-  ADD PRIMARY KEY (`order_id`),
-  ADD UNIQUE KEY `order_code` (`order_code`),
-  ADD KEY `fk_order_buyer` (`buyer_id`);
-
---
--- Indexes for table `production_lines`
---
-ALTER TABLE `production_lines`
-  ADD PRIMARY KEY (`line_id`),
-  ADD UNIQUE KEY `line_name` (`line_name`);
-
---
--- Indexes for table `shifts`
---
-ALTER TABLE `shifts`
-  ADD PRIMARY KEY (`shift_id`),
-  ADD UNIQUE KEY `shift_name` (`shift_name`);
-
---
--- Indexes for table `workers`
---
-ALTER TABLE `workers`
-  ADD PRIMARY KEY (`worker_id`),
-  ADD KEY `fk_worker_line` (`line_id`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `app_users`
---
-ALTER TABLE `app_users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `audit_log`
---
-ALTER TABLE `audit_log`
-  MODIFY `log_id` bigint(20) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `buyers`
---
-ALTER TABLE `buyers`
-  MODIFY `buyer_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `daily_output`
---
-ALTER TABLE `daily_output`
-  MODIFY `output_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `defects`
---
-ALTER TABLE `defects`
-  MODIFY `defect_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `orders`
---
-ALTER TABLE `orders`
-  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `production_lines`
---
-ALTER TABLE `production_lines`
-  MODIFY `line_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `shifts`
---
-ALTER TABLE `shifts`
-  MODIFY `shift_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `workers`
---
-ALTER TABLE `workers`
-  MODIFY `worker_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `app_users`
---
-ALTER TABLE `app_users`
-  ADD CONSTRAINT `fk_user_line` FOREIGN KEY (`line_id`) REFERENCES `production_lines` (`line_id`);
-
---
--- Constraints for table `audit_log`
---
-ALTER TABLE `audit_log`
-  ADD CONSTRAINT `fk_audit_user` FOREIGN KEY (`user_id`) REFERENCES `app_users` (`user_id`);
-
---
--- Constraints for table `daily_output`
---
-ALTER TABLE `daily_output`
-  ADD CONSTRAINT `fk_output_line` FOREIGN KEY (`line_id`) REFERENCES `production_lines` (`line_id`),
-  ADD CONSTRAINT `fk_output_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),
-  ADD CONSTRAINT `fk_output_shift` FOREIGN KEY (`shift_id`) REFERENCES `shifts` (`shift_id`),
-  ADD CONSTRAINT `fk_output_user` FOREIGN KEY (`recorded_by`) REFERENCES `app_users` (`user_id`);
-
---
--- Constraints for table `defects`
---
-ALTER TABLE `defects`
-  ADD CONSTRAINT `fk_defect_output` FOREIGN KEY (`output_id`) REFERENCES `daily_output` (`output_id`);
-
---
--- Constraints for table `orders`
---
-ALTER TABLE `orders`
-  ADD CONSTRAINT `fk_order_buyer` FOREIGN KEY (`buyer_id`) REFERENCES `buyers` (`buyer_id`);
-
---
--- Constraints for table `workers`
---
-ALTER TABLE `workers`
-  ADD CONSTRAINT `fk_worker_line` FOREIGN KEY (`line_id`) REFERENCES `production_lines` (`line_id`);
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+-- End of schema: 23 tables
