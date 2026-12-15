@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roster | Garments Factory</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="forms.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l6 4V9l6 4V4h3v17H3z"/></svg></span>
+        <span><b>Garments Factory</b><small>Production &amp; Defect Tracker</small></span>
+      </div>
+      <nav class="nav">
+        <div class="nav-label">Production</div>
+        <a href="dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</a>
+        <a href="daily-output.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Daily output</a>
+        <a href="defect-log.html"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zM12 10v4M12 17h.01"/></svg>Defect log</a>
+        <div class="nav-label">Quality</div>
+        <a href="qc-inspections.html"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>QC inspections</a>
+        <div class="nav-label">Planning</div>
+        <a href="orders.html"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg>Orders</a>
+        <div class="nav-label">People</div>
+        <a href="workers.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 20c0-3.5 3.6-5.5 8-5.5s8 2 8 5.5"/></svg>Workers</a>
+        <a href="roster.html" class="active" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Roster</a>
+        <div class="nav-label">Business</div>
+        <a href="buyers.html" data-role="admin manager"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 11a3 3 0 0 0 0-6M22 20c0-2.5-1.5-4-4-4.8"/></svg>Buyers</a>
+        <a href="shipments.html" data-role="admin manager"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Shipments</a>
+        <a href="reports.html" data-role="admin manager"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16l3-4 3 2 5-7"/></svg>Reports</a>
+      </nav>
+      <a class="signout" href="index.html">Sign out</a>
+    </aside>
+    <div class="overlay"></div>
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" aria-label="Menu">☰</button>
+        <h1>Shift roster</h1>
+        <div class="user"><span id="userRole">User</span><div class="avatar" id="userAvatar">--</div></div>
+      </header>
+      <main class="content">
+        <div class="alert success" hidden>Shift assignment saved.</div>
+
+        <section class="split">
+          <div class="card">
+            <h2>Assign worker to shift</h2>
+            <p class="sub">Many-to-many link: one assignment per worker, shift and date.</p>
+            <form class="form-grid" id="rosterForm">
+              <div class="field">
+                <label for="worker_id">Worker</label>
+                <select id="worker_id" name="worker_id" required>
+                  <option value="">Select worker</option>
+                  <option value="1">WRK-001 · Rahim Uddin</option>
+                  <option value="2">WRK-002 · Salma Akter</option>
+                  <option value="3">WRK-003 · Karim Mia</option>
+                  <option value="4">WRK-004 · Nasrin Begum</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="shift_id">Shift</label>
+                <select id="shift_id" name="shift_id" required>
+                  <option value="">Select shift</option>
+                  <option value="1">Morning (06:00–14:00)</option>
+                  <option value="2">Evening (14:00–22:00)</option>
+                  <option value="3">Night (22:00–06:00)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="line_id">Production line</label>
+                <select id="line_id" name="line_id" required>
+                  <option value="">Select line</option>
+                  <option value="1">Line 1</option>
+                  <option value="2">Line 2</option>
+                  <option value="3">Line 3</option>
+                  <option value="4">Line 4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="work_date">Date</label>
+                <input type="date" id="work_date" name="work_date" required>
+              </div>
+              <div class="field">
+                <label for="attendance_status">Attendance</label>
+                <select id="attendance_status" name="attendance_status" required>
+                  <option value="PRESENT">PRESENT</option>
+                  <option value="ABSENT">ABSENT</option>
+                  <option value="LEAVE">LEAVE</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="overtime_hours">Overtime (hours)</label>
+                <input type="number" id="overtime_hours" name="overtime_hours" min="0" step="0.5" value="0" required>
+              </div>
+              <div class="field full actions">
+                <button type="reset" class="btn ghost">Clear</button>
+                <button type="submit" class="btn">Save assignment</button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="card">
+            <h2>Today’s attendance</h2>
+            <p class="sub">All shifts</p>
+            <div class="cap">
+              <div><span>Present</span><b>38</b></div>
+              <div><span>Absent</span><b>2</b></div>
+              <div><span>On leave</span><b>1</b></div>
+              <div><span>Total overtime</span><b>14.5 hrs</b></div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="card">
+          <div class="head">
+            <h2>Roster assignments</h2>
+            <div class="tools">
+              <input type="date" id="rosterDate" class="search" aria-label="Filter by date">
+              <select id="rosterShift" class="search" aria-label="Filter by shift">
+                <option value="">All shifts</option>
+                <option value="Morning (06:00–14:00)">Morning (06:00–14:00)</option>
+                <option value="Evening (14:00–22:00)">Evening (14:00–22:00)</option>
+                <option value="Night (22:00–06:00)">Night (22:00–06:00)</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="rst">
+              <thead>
+                <tr>
+                  <th>Worker</th>
+                  <th>Shift</th>
+                  <th>Line</th>
+                  <th>Date</th>
+                  <th>Attendance</th>
+                  <th class="num">Overtime</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>WRK-001 · Rahim Uddin</td><td>Morning (06:00–14:00)</td><td>Line 1</td><td>2026-11-30</td><td><span class="badge b-ok">PRESENT</span></td><td class="num">1.5 hrs</td></tr>
+                <tr><td>WRK-002 · Salma Akter</td><td>Morning (06:00–14:00)</td><td>Line 1</td><td>2026-11-30</td><td><span class="badge b-ok">PRESENT</span></td><td class="num">0.0 hrs</td></tr>
+                <tr><td>WRK-003 · Karim Mia</td><td>Evening (14:00–22:00)</td><td>Line 2</td><td>2026-11-30</td><td><span class="badge b-wait">LEAVE</span></td><td class="num">0.0 hrs</td></tr>
+                <tr><td>WRK-004 · Nasrin Begum</td><td>Evening (14:00–22:00)</td><td>Line 3</td><td>2026-11-29</td><td><span class="badge b-bad">ABSENT</span></td><td class="num">0.0 hrs</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workers | Garments Factory</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="forms.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l6 4V9l6 4V4h3v17H3z"/></svg></span>
+        <span><b>Garments Factory</b><small>Production &amp; Defect Tracker</small></span>
+      </div>
+      <nav class="nav">
+        <div class="nav-label">Production</div>
+        <a href="dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</a>
+        <a href="daily-output.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Daily output</a>
+        <a href="defect-log.html"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zM12 10v4M12 17h.01"/></svg>Defect log</a>
+        <div class="nav-label">Quality</div>
+        <a href="qc-inspections.html"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>QC inspections</a>
+        <div class="nav-label">Planning</div>
+        <a href="orders.html"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg>Orders</a>
+        <div class="nav-label">People</div>
+        <a href="workers.html" class="active" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 20c0-3.5 3.6-5.5 8-5.5s8 2 8 5.5"/></svg>Workers</a>
+        <a href="roster.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Roster</a>
+        <div class="nav-label">Business</div>
+        <a href="buyers.html" data-role="admin manager"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 11a3 3 0 0 0 0-6M22 20c0-2.5-1.5-4-4-4.8"/></svg>Buyers</a>
+        <a href="shipments.html" data-role="admin manager"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Shipments</a>
+        <a href="reports.html" data-role="admin manager"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16l3-4 3 2 5-7"/></svg>Reports</a>
+      </nav>
+      <a class="signout" href="index.html">Sign out</a>
+    </aside>
+    <div class="overlay"></div>
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" aria-label="Menu">☰</button>
+        <h1>Workers</h1>
+        <div class="user"><span id="userRole">User</span><div class="avatar" id="userAvatar">--</div></div>
+      </header>
+      <main class="content">
+        <section class="card">
+          <div class="head">
+            <div>
+              <h2>Worker directory</h2>
+              <p class="sub">Supervisor-safe view. Wage information is hidden unless signed in as Admin.</p>
+            </div>
+            <div class="tools">
+              <input class="search" data-filter="#wrk" placeholder="Search workers…">
+              <button class="btn" data-open="workerDlg" data-role="admin manager">+ Add worker</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="wrk">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Designation</th>
+                  <th>Home line</th>
+                  <th>Status</th>
+                  <th class="num admin-only" data-role="admin">Wage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>WRK-001</td><td>Rahim Uddin</td><td>Line Chief (Grade A)</td><td>Line 1</td><td><span class="badge b-ok">ACTIVE</span></td><td class="num admin-only" data-role="admin">22,500.00</td></tr>
+                <tr><td>WRK-002</td><td>Salma Akter</td><td>Operator (Grade A)</td><td>Line 1</td><td><span class="badge b-ok">ACTIVE</span></td><td class="num admin-only" data-role="admin">15,800.00</td></tr>
+                <tr><td>WRK-003</td><td>Karim Mia</td><td>Operator (Grade B)</td><td>Line 2</td><td><span class="badge b-ok">ACTIVE</span></td><td class="num admin-only" data-role="admin">13,400.00</td></tr>
+                <tr><td>WRK-004</td><td>Nasrin Begum</td><td>Helper (Grade C)</td><td>Line 3</td><td><span class="badge b-gray">INACTIVE</span></td><td class="num admin-only" data-role="admin">11,000.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <dialog id="workerDlg">
+          <h2>Add worker</h2>
+          <form method="dialog" class="form-grid" id="workerForm">
+            <div class="field">
+              <label for="worker_code">Worker code</label>
+              <input type="text" id="worker_code" name="worker_code" maxlength="20" placeholder="WRK-005" required>
+            </div>
+            <div class="field">
+              <label for="worker_name">Full name</label>
+              <input type="text" id="worker_name" name="worker_name" maxlength="100" placeholder="Worker name" required>
+            </div>
+            <div class="field">
+              <label for="designation_id">Designation</label>
+              <select id="designation_id" name="designation_id" required>
+                <option value="">Select designation</option>
+                <option value="1">Line Chief (Grade A)</option>
+                <option value="2">Operator (Grade A)</option>
+                <option value="3">Operator (Grade B)</option>
+                <option value="4">Helper (Grade C)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="home_line_id">Home line (optional)</label>
+              <select id="home_line_id" name="home_line_id">
+                <option value="">Unassigned</option>
+                <option value="1">Line 1</option>
+                <option value="2">Line 2</option>
+                <option value="3">Line 3</option>
+                <option value="4">Line 4</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="joining_date">Joining date</label>
+              <input type="date" id="joining_date" name="joining_date" required>
+            </div>
+            <div class="field">
+              <label for="worker_status">Status</label>
+              <select id="worker_status" name="status" required>
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+              </select>
+            </div>
+            <div class="field full admin-only" data-role="admin">
+              <label for="wage">Monthly wage</label>
+              <input type="number" id="wage" name="wage" min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field full actions">
+              <button type="button" class="btn ghost" data-close>Cancel</button>
+              <button type="submit" class="btn">Save worker</button>
+            </div>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
