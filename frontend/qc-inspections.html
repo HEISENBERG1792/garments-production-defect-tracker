@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QC inspections | Garments Factory</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="forms.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l6 4V9l6 4V4h3v17H3z"/></svg></span>
+        <span><b>Garments Factory</b><small>Production &amp; Defect Tracker</small></span>
+      </div>
+      <nav class="nav">
+        <div class="nav-label">Production</div>
+        <a href="dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</a>
+        <a href="daily-output.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Daily output</a>
+        <a href="defect-log.html"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zM12 10v4M12 17h.01"/></svg>Defect log</a>
+        <div class="nav-label">Quality</div>
+        <a href="qc-inspections.html" class="active" aria-current="page"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>QC inspections</a>
+        <div class="nav-label">Planning</div>
+        <a href="orders.html"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg>Orders</a>
+        <div class="nav-label">People</div>
+        <a href="workers.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 20c0-3.5 3.6-5.5 8-5.5s8 2 8 5.5"/></svg>Workers</a>
+        <a href="roster.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Roster</a>
+        <div class="nav-label">Business</div>
+        <a href="buyers.html" data-role="admin manager"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 11a3 3 0 0 0 0-6M22 20c0-2.5-1.5-4-4-4.8"/></svg>Buyers</a>
+        <a href="shipments.html" data-role="admin manager"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Shipments</a>
+        <a href="reports.html" data-role="admin manager"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16l3-4 3 2 5-7"/></svg>Reports</a>
+      </nav>
+      <a class="signout" href="index.html">Sign out</a>
+    </aside>
+    <div class="overlay"></div>
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" aria-label="Menu">☰</button>
+        <h1>QC inspections</h1>
+        <div class="user"><span id="userRole">User</span><div class="avatar" id="userAvatar">--</div></div>
+      </header>
+      <main class="content">
+        <div class="alert error" hidden>Sample size cannot exceed lot size.</div>
+        <div class="alert success" hidden>QC inspection recorded.</div>
+
+        <section class="card">
+          <h2>New QC inspection</h2>
+          <p class="sub">Result is calculated automatically.</p>
+          <form class="form-grid cols-3" id="qcForm">
+            <div class="form-section">Inspection details</div>
+            <div class="field">
+              <label for="qc_order_id">Order</label>
+              <select id="qc_order_id" name="order_id" required>
+                <option value="">Select order</option>
+                <option value="1">ORD-1042 · Northwind Apparel</option>
+                <option value="2">ORD-1038 · Fashion Hub</option>
+                <option value="3">ORD-1045 · Urban Threads</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qc_line_id">Line (optional)</label>
+              <select id="qc_line_id" name="line_id">
+                <option value="">Blank (final lot check)</option>
+                <option value="1">Line 1</option>
+                <option value="2">Line 2</option>
+                <option value="3">Line 3</option>
+                <option value="4">Line 4</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inspection_type">Inspection type</label>
+              <select id="inspection_type" name="inspection_type" required>
+                <option value="INLINE">INLINE</option>
+                <option value="ENDLINE">ENDLINE</option>
+                <option value="FINAL">FINAL</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inspection_date">Inspection date</label>
+              <input type="date" id="inspection_date" name="inspection_date" required>
+            </div>
+            <div class="field">
+              <label for="aql_level">AQL level</label>
+              <select id="aql_level" name="aql_level" required>
+                <option value="1.5">1.5</option>
+                <option value="2.5" selected>2.5</option>
+                <option value="4.0">4.0</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lot_size">Lot size</label>
+              <input type="number" id="lot_size" name="lot_size" min="1" placeholder="Total pieces in lot" required>
+            </div>
+            <div class="field">
+              <label for="sample_size">Sample size</label>
+              <input type="number" id="sample_size" name="sample_size" min="1" placeholder="Pieces sampled" required>
+              <p class="error-msg" id="sampleError" role="alert"></p>
+            </div>
+
+            <div class="form-section">Defects found &amp; acceptance limits</div>
+            <div class="field">
+              <label for="critical_found">Critical found</label>
+              <input type="number" id="critical_found" name="critical_found" min="0" value="0" required>
+            </div>
+            <div class="field">
+              <label for="major_found">Major found</label>
+              <input type="number" id="major_found" name="major_found" min="0" value="0" required>
+            </div>
+            <div class="field">
+              <label for="minor_found">Minor found</label>
+              <input type="number" id="minor_found" name="minor_found" min="0" value="0" required>
+            </div>
+            <div class="field">
+              <label for="major_accept">Major accept</label>
+              <input type="number" id="major_accept" name="major_accept" min="0" placeholder="Max allowed" required>
+            </div>
+            <div class="field">
+              <label for="minor_accept">Minor accept</label>
+              <input type="number" id="minor_accept" name="minor_accept" min="0" placeholder="Max allowed" required>
+            </div>
+
+            <div class="field full actions">
+              <span class="hint">Result is calculated automatically.</span>
+              <button type="reset" class="btn ghost">Clear</button>
+              <button type="submit" class="btn">Save inspection</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="head">
+            <h2>Inspection history</h2>
+            <input class="search" data-filter="#qc" placeholder="Search inspections…">
+          </div>
+          <div class="table-wrap">
+            <table id="qc" class="wide-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Order</th>
+                  <th>Line</th>
+                  <th>Type</th>
+                  <th>Date</th>
+                  <th>AQL</th>
+                  <th class="num">Lot</th>
+                  <th class="num">Sample</th>
+                  <th class="num">Crit</th>
+                  <th class="num">Maj (Acc)</th>
+                  <th class="num">Min (Acc)</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>12</td><td>ORD-1038</td><td>—</td><td>FINAL</td><td>2026-11-28</td><td>2.5</td><td class="num">3,000</td><td class="num">125</td><td class="num">0</td><td class="num">3 (7)</td><td class="num">5 (10)</td><td><span class="badge b-ok">PASS</span></td></tr>
+                <tr><td>11</td><td>ORD-1042</td><td>Line 1</td><td>ENDLINE</td><td>2026-11-30</td><td>2.5</td><td class="num">1,200</td><td class="num">80</td><td class="num">0</td><td class="num">2 (5)</td><td class="num">4 (7)</td><td><span class="badge b-ok">PASS</span></td></tr>
+                <tr><td>10</td><td>ORD-1042</td><td>Line 2</td><td>INLINE</td><td>2026-11-29</td><td>1.5</td><td class="num">800</td><td class="num">50</td><td class="num">1</td><td class="num">4 (2)</td><td class="num">3 (3)</td><td><span class="badge b-bad">HOLD</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

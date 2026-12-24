@@ -1,0 +1,14 @@
+/* Shared design tokens for all pages (login and app) */
+:root {
+  --blue: #2563eb;
+  --blue-d: #1d4ed8;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e6ef;
+  --bg: #f6f8fc;
+  --r: 10px;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --crit: #991b1b;
+}

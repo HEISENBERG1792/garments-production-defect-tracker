@@ -1,46 +1,63 @@
-/* Entry forms (daily output, defect log, dialogs) */
+/* Entry forms (daily output, defect log, QC inspections, dialogs) */
 .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.form-grid.cols-3{grid-template-columns:repeat(3,1fr)}
 .form-grid .full{grid-column:1/-1}
+.form-section{grid-column:1/-1;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-top:10px;margin-top:4px;border-top:1px solid var(--border)}
+.form-section:first-child{border-top:0;padding-top:0;margin-top:0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;align-items:end}
 .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:6px;color:#1e293b}
 .hint{font-size:11.5px;color:var(--muted);margin-top:5px}
-.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:16px}
+.actions .hint{margin:0 auto 0 0}
 .split{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
 .cap{display:grid;gap:10px}
 .cap div{display:flex;justify-content:space-between;font-size:13px}
-.input.invalid {border-color: #dc2626;}
-.error-msg {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 6px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: #d93025;
+.items-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.items-head label{margin:0}
+.item-row{display:grid;grid-template-columns:2fr 1.2fr 92px 104px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.item-row.cols-4{grid-template-columns:1.5fr 1.6fr 110px 36px}
+.total-row{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.total-row label{margin:0;font-size:13px;font-weight:600}
+.total-row input{width:130px;text-align:right;font-weight:600}
+.input.invalid,input.invalid,select.invalid,textarea.invalid{border-color:var(--bad)}
+input.invalid:focus,select.invalid:focus,textarea.invalid:focus{box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+.error-msg{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:6px 0 0;
+  font-size:12.5px;
+  line-height:1.4;
+  color:#d93025;
 }
-
-.error-msg:empty { display: none; }   /* no gap when there is no error */
-
-/* small red "!" icon before the message */
-.error-msg:not(:empty)::before {
-  content: "!";
-  flex: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #d93025;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
+.error-msg:empty{display:none}
+.error-msg:not(:empty)::before{
+  content:"!";
+  flex:none;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:#d93025;
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  display:grid;
+  place-items:center;
 }
-
-/* red border on both input boxes while an error is showing */
-form:has(.error-msg:not(:empty)) .input {
-  border-color: #d93025;
+.field:has(.error-msg:not(:empty)) input,
+.field:has(.error-msg:not(:empty)) select,
+.field:has(.error-msg:not(:empty)) textarea{
+  border-color:#d93025;
 }
-
-form:has(.error-msg:not(:empty)) .input:focus-within {
-  box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.15);
+.field:has(.error-msg:not(:empty)) input:focus,
+.field:has(.error-msg:not(:empty)) select:focus,
+.field:has(.error-msg:not(:empty)) textarea:focus{
+  box-shadow:0 0 0 3px rgba(217,48,37,.15);
 }
-@media(max-width:860px){.split{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+form:has(.error-msg:not(:empty)) .input{border-color:#d93025}
+form:has(.error-msg:not(:empty)) .input:focus-within{box-shadow:0 0 0 3px rgba(217,48,37,.15)}
+@media(max-width:860px){
+  .split{grid-template-columns:1fr}
+  .form-grid,.form-grid.cols-3{grid-template-columns:1fr}
+  .item-row{grid-template-columns:1fr}
+}
